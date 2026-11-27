@@ -6,7 +6,6 @@ const parseLocation = () => {
     ["token", "cols", "rows", "class"].forEach((item) => {
         if (query.get(item) !== undefined) data[item] = query.get(item);
     });
-    console.log(`parseLocation:`, window.location, data, lovelaceLightDashboard);
     return data;
 };
 
@@ -79,7 +78,7 @@ class Connection {
                 return result;
             }
         } catch (e) {
-            console.log(`Connection:send: error:`, e, message);
+            console.log(`Connection:send: error`);
         }
         return undefined;
     }
