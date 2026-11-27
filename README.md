@@ -44,7 +44,7 @@ Optional query parameters `cols` and `rows` override the rendered grid dimension
 
 ### Token security
 
-**The token is part of the URL.** Treat the entire link as a password: browser history, bookmarks, proxies, server logs, screenshots, and shared links may expose it. Use HTTPS, avoid sharing the URL or using an untrusted device, and revoke a token if it may have been exposed. The frontend does not intentionally log the token, but this does not eliminate URL exposure. Use a dedicated Home Assistant user with appropriate permissions where possible.
+**The token is part of the URL.** Treat the entire link as a password: browser history, bookmarks, proxies, server logs, screenshots, and shared links may expose it. Use HTTPS, avoid sharing the URL or using an untrusted device, and revoke a token if it may have been exposed. The frontend does not intentionally log the token, but this does not eliminate URL exposure. The integration's action handler does not enforce the WebSocket user's entity permissions when calling services, so do not rely on a restricted user's token to constrain dashboard actions.
 
 ## Supported behavior and limitations
 
