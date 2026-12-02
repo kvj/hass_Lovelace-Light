@@ -15,6 +15,7 @@ class Connection {
     connected = false;
     token = undefined;
     ping = undefined;
+    pingPending = false;
     id = 0;
     handler = undefined;
     events = {};
@@ -39,6 +40,7 @@ class Connection {
                 console.log(`Connection:open:`, event);
                 this.id = 1;
                 this.events = {};
+                this.pingPending = false;
                 this.setConnected(true);
             });
             this.socket.addEventListener("close", (event) => {
@@ -112,7 +114,8 @@ class Connection {
     }
 
     onMessage(message) {
-        // console.log(`Connection:onMessage:`, message);
+        const request = this.events[message["id"]];
+        // console.log(`Connection:onMessage:`, message, request);
         switch (message["type"]) {
             case "auth_required": {
                 console.log(`Connection:onMessage:auth_required:`, message);
@@ -122,7 +125,13 @@ class Connection {
             case "auth_ok": {
                 console.log(`Connection:onMessage:auth_ok:`, message);
                 this.ping = setInterval(() => {
-                    this.send({"type": "ping"}, true);
+                    if (this.pingPending) {
+                        // No response
+                        this.reconnect();
+                    } else {
+                        this.pingPending = true;
+                        this.subscribeToEvent({"type": "ping"}, "ping");
+                    }
                 }, lovelaceLightConfig["ping_interval"] * 1000);
                 this.requestDashboard();
                 this.requestDashboardUpdate();
@@ -139,6 +148,13 @@ class Connection {
             case "event": {
                 const type = this.events[message["id"]];
                 if (type) this.handler(type, message["event"]);
+                break;
+            }
+            case "pong": {
+                if (request == "ping") {
+                    this.pingPending = false;
+                    delete this.events[message["id"]];
+                }
                 break;
             }
         }
