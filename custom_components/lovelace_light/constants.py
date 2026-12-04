@@ -13,4 +13,7 @@ CONF_NAME_DEFAULT = "Lovelace Light"
 VARIABLES_DEFAULT = {
     "reconnect_after": 10,
     "ping_interval": 15,
+    "screensaver_radius": 100,
+    "screensaver_speed": 5,
+    "screensaver_start": 30,
 }

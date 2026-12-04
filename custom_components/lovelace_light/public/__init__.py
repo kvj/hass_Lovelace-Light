@@ -23,10 +23,21 @@ LL_HTML = """
     <body class="body">
     <div id="root" class="dashboard"></div>
     <div id="connection" class="connection_indicator"></div>
+    <div id="screensaver" class="screensaver">
+      <div id="glass"></div>
+    </div>
     </body>
 </html>
 """
 
 LL_CSS = """
+#screensaver #glass {{
+    width: {screensaver_size}px;
+    height: {screensaver_size}px;
+    margin-top: -{screensaver_radius}px;
+    margin-left: -{screensaver_radius}px;
+    transition: transform {screensaver_speed}s;
+}}
+
 {extra_css}
 """

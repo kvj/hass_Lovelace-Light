@@ -167,12 +167,17 @@ class ExtraCSS(http.HomeAssistantView):
         self.hass = hass
 
     async def get(self, request: web.Request, slug: str) -> web.Response:
-        _LOGGER.debug(f"ExtraCSS::get: request: {slug}")
         if c := _coordinator_by_id(self.hass, slug):
+            vars = await c.async_get_config_variables()
+            screensaver_radius = vars["screensaver_radius"]
+            _LOGGER.debug(f"ExtraCSS::get: request: {slug}, {vars}, {screensaver_radius}")
             response = web.Response(
                 status=HTTPStatus.OK,
                 body=public.LL_CSS.format(**{
-                    "extra_css": c._config.get(CONF_CSS, "")
+                    "extra_css": c._config.get(CONF_CSS, ""),
+                    "screensaver_radius": screensaver_radius,
+                    "screensaver_size": screensaver_radius * 2,
+                    "screensaver_speed": vars["screensaver_speed"],
                 }),
                 content_type="text/css"
             )

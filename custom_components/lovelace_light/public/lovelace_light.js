@@ -568,6 +568,82 @@ class Dashboard {
     }
 };
 
+class Screensaver {
+
+    div = undefined;
+    glass = undefined;
+    autoStart = 0;
+    autoStartTimer = undefined;
+    moveTimer = undefined;
+
+    constructor(autoStart) {
+        this.autoStart = autoStart;
+    }
+
+    attach(div) {
+        this.div = div;
+        this.glass = div.querySelector("#glass");
+        this.div.addEventListener("touchstart", () => {
+            this.stop();
+        });
+        this.stop();
+    }
+
+    move(x0, y0, x1, y1, delay) {
+        this.glass.style.transform = `translate(${x1}px, ${y1}px)`;
+        // console.log(`Screensaver:move:`, this.glass.style.transform, x0, y0, x1, y1);
+    }
+
+    nextMove(side, x0, y0, delay) {
+        const nextSide = (side + 1) % 4;
+        let x = 0;
+        let y = 0;
+        const w = this.div.clientWidth;
+        const h = this.div.clientHeight;
+        const rnd = (v) => Math.round(Math.random() * v);
+        switch (nextSide) {
+            case 0: {
+                x = rnd(w); break;
+            }
+            case 1: {
+                x = w; y = rnd(h); break;
+            }
+            case 2: {
+                y = h; x = rnd(w); break;
+            }
+            case 3: {
+                y = rnd(h); break;
+            }
+        }
+        this.move(x0, y0, x, y);
+        this.moveTimer = setTimeout(() => {
+            this.nextMove(nextSide, x, y, delay);
+        }, delay * 1000);
+    }
+
+    start() {
+        this.div.style.display = "block";
+        this.nextMove(0, 0, 0, lovelaceLightConfig["screensaver_speed"]);
+    }
+
+    stop() {
+        if (this.autoStartTimer) {
+            clearTimeout(this.autoStartTimer);
+            this.autoStartTimer = undefined;
+        }
+        if (this.moveTimer) {
+            clearTimeout(this.moveTimer);
+            this.moveTimer = undefined;
+        }
+        this.div.style.display = "none";
+        if (this.autoStart > 0) {
+            this.autoStartTimer = setTimeout(() => {
+                this.start();
+            }, this.autoStart * 1000);
+        }
+    }
+};
+
 const clickAudio = new Audio("/lovelace_light/media/click1.wav");
 const playClick = () => {
     clickAudio.currentTime = 0;
@@ -596,9 +672,12 @@ const connection = new Connection((message, data) => {
     }
 });
 
+const screensaver = new Screensaver(lovelaceLightConfig["screensaver_start"]);
+
 const dashboard = new Dashboard((message, index) => {
     switch (message) {
         case "item_tap": {
+            screensaver.stop();
             connection.sendAction("tap", index);
             break;
         }
@@ -607,5 +686,16 @@ const dashboard = new Dashboard((message, index) => {
 
 document.addEventListener("DOMContentLoaded", () => {
     dashboard.attach(document.getElementById("root"));
+    screensaver.attach(document.getElementById("screensaver"));
     connection.start(urlData["token"], urlData["ws_url"]);
 });
+
+window._onMotionToScreensaver = () => {
+    screensaver.stop();
+};
+
+if (typeof ShellyElevate !== "undefined") {
+    if (ShellyElevate.bind) {
+        ShellyElevate.bind("onMotion", "_onMotionToScreensaver");
+    }
+}
